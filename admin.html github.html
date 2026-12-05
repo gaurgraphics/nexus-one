@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS ONE® Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#FCFBF8;--gold:#C89218;--sg:#E7C46A;--tx:#111;--t2:#4A5265;--mu:#8A8F9D;--line:#eee8da;--sh:0 6px 22px rgba(60,45,10,.08)}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:980px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}header b{letter-spacing:.07em}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.tabs button{padding:9px 16px;border-radius:14px;background:#fff;box-shadow:var(--sh);font-weight:500;color:var(--t2);white-space:nowrap}.tabs button.on{background:#fbf3de;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.sc{background:#fff;border-radius:18px;padding:16px;box-shadow:var(--sh)}.sc b{font-size:26px;display:block}.sc small{color:var(--mu)}
+.box{background:#fff;border-radius:18px;box-shadow:var(--sh);overflow-x:auto;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mu);font-weight:500}
+tr.c{cursor:pointer}tr.c:hover{background:#fbf8ef}
+.inp{padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:#fff;width:100%;margin:6px 0}
+.btn{padding:11px 16px;border-radius:14px;background:var(--tx);color:#fff;font-weight:600}.btn.gold{background:linear-gradient(135deg,var(--sg),var(--gold))}.btn.sm{padding:7px 12px;font-size:12px}
+.pill{padding:3px 10px;border-radius:20px;background:#fbf3de;color:var(--gold);font-size:11px;font-weight:600}
+.mb{position:fixed;inset:0;background:rgba(17,17,17,.4);display:grid;place-items:center;z-index:50;padding:14px}
+.md{background:#fff;border-radius:22px;padding:22px;width:min(460px,100%);max-height:88vh;overflow:auto}.md h3{margin-bottom:8px}.md p{color:var(--t2);font-size:14px;line-height:1.6}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;z-index:60}
+.login{max-width:380px;margin:12vh auto;padding:20px}
+h2{margin:6px 0 10px}
+</style></head><body>
+<div id="app" class="wrap"></div>
+<script>
+/* SUPABASE CONFIG: same values as index.html (browser-safe publishable key only) */
+const SUPABASE_URL="https://ztpevsgkvaekjputhoxr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable__cxDjHoucXApqRIOkDqemA_miSfjEWx";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const when=d=>new Date(d).toLocaleString();
+const STATUS=['placed','confirmed','processing','shipped','delivered','cancelled'];
+const D={profiles:[],orders:[],tiers:[],acts:[],cards:[],counts:{}};let tab='dashboard',email='';
+
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+function modal(h){closeModal();const m=document.createElement('div');m.id='modal';m.className='mb';m.innerHTML='<div class="md">'+h+'</div>';m.onclick=e=>{if(e.target===m)closeModal()};document.body.appendChild(m)}
+function closeModal(){$('#modal')?.remove()}
+async function q(p){const{data,error}=await p;if(error){console.error(error);toast('Something went wrong. Please try again.');return null}return data}
+
+/* AUTH: email OTP, then role check. Real protection is the database (is_admin() + RLS), not this page. */
+function loginView(step){$('#app').innerHTML=`<div class="login"><b style="letter-spacing:.07em">NEXUS ONE® Admin</b><h2 style="margin-top:20px">${step?'Enter the code':'Admin sign in'}</h2>${step?`<p style="color:var(--t2);font-size:14px">Code sent to ${esc(email)}</p><input class="inp" id="code" inputmode="numeric" maxlength="8" placeholder="Code from email" autocomplete="one-time-code"><button class="btn gold" style="width:100%;margin-top:8px" id="go">Verify</button>`:`<input class="inp" id="em" type="email" placeholder="Admin email" autocomplete="email"><button class="btn gold" style="width:100%;margin-top:8px" id="go">Send code</button>`}</div>`;
+ $('#go').onclick=step?verify:send}
+async function send(){email=$('#em').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return toast('Enter a valid email');
+ const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});if(error){console.error(error);return toast('Could not send the code. Log in once on the main app first.')}loginView(1)}
+async function verify(){const{error}=await sb.auth.verifyOtp({email,token:$('#code').value.trim(),type:'email'});if(error){console.error(error);return toast('Invalid code. Try again.')}start()}
+async function start(){const{data:{session}}=await sb.auth.getSession();if(!session)return loginView(0);
+ const r=await sb.from('user_roles').select('role').eq('user_id',session.user.id).maybeSingle();
+ if(!['admin','super_admin'].includes(r.data?.role)){$('#app').innerHTML='<div class="login"><h2>Not authorized</h2><p style="color:var(--t2)">This account is not an admin.</p><button class="btn" style="margin-top:12px" id="lo">Sign out</button></div>';$('#lo').onclick=out;return}
+ await loadAll();shell()}
+async function out(){await sb.auth.signOut();loginView(0)}
+
+/* DATA */
+async function loadAll(){
+ const cnt=async t=>(await sb.from('activities').select('id',{count:'exact',head:true}).eq('type',t)).count||0;
+ const[p,o,t,a,c,v,s,n,cs]=await Promise.all([q(sb.from('profiles').select('*').order('created_at',{ascending:false})),q(sb.from('orders').select('*,order_items(*)').order('created_at',{ascending:false})),q(sb.from('card_tiers').select('*').order('display_order')),q(sb.from('activities').select('*').order('created_at',{ascending:false}).limit(150)),q(sb.from('user_cards').select('*')),cnt('profile_view'),cnt('qr_scan'),cnt('nfc_tap'),cnt('contact_saved')]);
+ Object.assign(D,{profiles:p||[],orders:o||[],tiers:t||[],acts:a||[],cards:c||[],counts:{v,s,n,cs}})}
+const nameOf=uid=>D.profiles.find(p=>p.user_id===uid)?.full_name||'(no name)';
+const tierName=id=>D.tiers.find(t=>t.id===id)?.name||'—';
+
+/* VIEWS */
+function shell(){$('#app').innerHTML=`<header><b>NEXUS ONE® Admin</b><span><button class="btn sm" id="rf">Refresh</button> <button class="btn sm" id="lo">Sign out</button></span></header><div class="tabs">${[['dashboard','Dashboard'],['users','Users'],['orders','Orders'],['cards','Cards & Prices'],['activity','Activity']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div><div id="view"></div>`;
+ $('#lo').onclick=out;$('#rf').onclick=async()=>{await loadAll();shell();toast('Refreshed')};
+ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;shell()});V[tab]()}
+const V={
+dashboard(){const rev=D.orders.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+Number(o.total_amount),0),c=D.counts;
+ $('#view').innerHTML=`<div class="grid">${[['Users',D.profiles.length],['Orders',D.orders.length],['Revenue',money(rev)],['Active cards',D.cards.filter(x=>x.status==='active').length],['Profile views',c.v],['QR scans',c.s],['NFC taps',c.n],['Contacts saved',c.cs]].map(([l,v])=>`<div class="sc"><b>${v}</b><small>${l}</small></div>`).join('')}</div><h2>Latest orders</h2>${ordersTable(D.orders.slice(0,5))}`;bindOrders()},
+users(){$('#view').innerHTML=`<input class="inp" id="srch" placeholder="Search name, email or phone"><div class="box"><table><thead><tr><th>Name</th><th>Profession</th><th>Email</th><th>Phone</th><th>Tier</th><th>Verified</th><th>Joined</th></tr></thead><tbody id="ub"></tbody></table></div>`;
+ const draw=()=>{const k=$('#srch').value.toLowerCase();$('#ub').innerHTML=D.profiles.filter(p=>[p.full_name,p.email,p.phone].join(' ').toLowerCase().includes(k)).map(p=>`<tr class="c" data-id="${p.id}"><td>${esc(p.full_name||'(not set up)')}</td><td>${esc(p.profession)}</td><td>${esc(p.email)}</td><td>${esc(p.phone)}</td><td>${tierName(p.tier_id)}</td><td>${p.is_verified?'Yes':'No'}</td><td>${new Date(p.created_at).toLocaleDateString()}</td></tr>`).join('')||'<tr><td colspan="7">No users found</td></tr>';
+  document.querySelectorAll('#ub tr.c').forEach(r=>r.onclick=()=>userModal(r.dataset.id))};$('#srch').oninput=draw;draw()},
+orders(){$('#view').innerHTML=ordersTable(D.orders);bindOrders()},
+cards(){$('#view').innerHTML=`<div class="box"><table><thead><tr><th>Tier</th><th>Material</th><th>Price (₹)</th><th>Active</th><th></th></tr></thead><tbody>${D.tiers.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.material)}</td><td><input class="inp" style="width:110px" type="number" min="0" id="pr_${t.id}" value="${t.price}"></td><td><input type="checkbox" id="ac_${t.id}" ${t.is_active?'checked':''}></td><td><button class="btn sm gold" data-id="${t.id}">Save</button></td></tr>`).join('')}</tbody></table></div>`;
+ document.querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{const id=b.dataset.id,price=Number($('#pr_'+id).value);if(!(price>=0))return toast('Enter a valid price');
+  const r=await q(sb.from('card_tiers').update({price,is_active:$('#ac_'+id).checked}).eq('id',id).select());if(r){await loadAll();toast('Tier updated')}})},
+activity(){$('#view').innerHTML=`<div class="box"><table><thead><tr><th>When</th><th>User</th><th>Type</th><th>Detail</th></tr></thead><tbody>${D.acts.map(a=>`<tr><td>${when(a.created_at)}</td><td>${esc(nameOf(a.user_id))}</td><td><span class="pill">${esc(a.type)}</span></td><td>${esc(a.description)}</td></tr>`).join('')||'<tr><td colspan="4">No activity yet</td></tr>'}</tbody></table></div>`}};
+function ordersTable(list){return `<div class="box"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead><tbody>${list.map(o=>`<tr class="c" data-o="${o.id}"><td><b>${esc(o.order_number)}</b></td><td>${esc(nameOf(o.user_id))}</td><td>${money(o.total_amount)}</td><td><span class="pill">${esc(o.status)}</span></td><td>${new Date(o.created_at).toLocaleDateString()}</td></tr>`).join('')||'<tr><td colspan="5">No orders yet</td></tr>'}</tbody></table></div>`}
+function bindOrders(){document.querySelectorAll('tr[data-o]').forEach(r=>r.onclick=()=>orderModal(r.dataset.o))}
+function orderModal(id){const o=D.orders.find(x=>x.id===id);
+ modal(`<h3>${esc(o.order_number)}</h3><p>Customer: ${esc(nameOf(o.user_id))}<br>Phone: ${esc(o.contact_phone)}<br>Address: ${esc(o.shipping_address)}<br>Total: ${money(o.total_amount)}<br>Placed: ${when(o.created_at)}<br>${(o.order_items||[]).map(i=>esc(tierName(i.tier_id))+' × '+i.quantity+' ('+money(i.unit_price)+')').join('<br>')}</p><label>Status</label><select class="inp" id="os">${STATUS.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select><button class="btn gold" id="sv">Update status</button> <button class="btn" id="cl">Close</button>`);
+ $('#cl').onclick=closeModal;$('#sv').onclick=async()=>{const st=$('#os').value;const r=await q(sb.from('orders').update({status:st,updated_at:new Date().toISOString()}).eq('id',id).select());if(!r)return;
+  await q(sb.from('notifications').insert({user_id:o.user_id,title:'Order update',message:'Order '+o.order_number+' is now '+st+'.',type:'order'}));closeModal();await loadAll();shell();toast('Order updated')}}
+function userModal(id){const p=D.profiles.find(x=>x.id===id);
+ modal(`<h3>${esc(p.full_name||'(not set up)')}</h3><p>${esc(p.profession)} ${p.company?'· '+esc(p.company):''}<br>Email: ${esc(p.email)}<br>Phone: ${esc(p.phone)}<br>Location: ${esc(p.location)}<br>Bio: ${esc(p.bio)}<br>Joined: ${when(p.created_at)}</p><label>Card tier</label><select class="inp" id="ut"><option value="">None</option>${D.tiers.map(t=>`<option value="${t.id}" ${t.id===p.tier_id?'selected':''}>${esc(t.name)}</option>`).join('')}</select><label><input type="checkbox" id="uv" ${p.is_verified?'checked':''}> Verified</label><br><button class="btn gold" id="sv" style="margin-top:8px">Save</button><label style="display:block;margin-top:14px">Send a notification</label><input class="inp" id="nt" placeholder="Title"><input class="inp" id="nm" placeholder="Message"><button class="btn" id="sn">Send</button> <button class="btn" id="cl">Close</button>`);
+ $('#cl').onclick=closeModal;
+ $('#sv').onclick=async()=>{const r=await q(sb.from('profiles').update({tier_id:$('#ut').value||null,is_verified:$('#uv').checked,updated_at:new Date().toISOString()}).eq('id',id).select());if(r){closeModal();await loadAll();shell();toast('User updated')}};
+ $('#sn').onclick=async()=>{const t=$('#nt').value.trim(),m=$('#nm').value.trim();if(!t||!m)return toast('Add a title and message');if(await q(sb.from('notifications').insert({user_id:p.user_id,title:t,message:m,type:'admin'}))!==null||true){toast('Notification sent');closeModal()}}}
+start();
+</script></body></html>

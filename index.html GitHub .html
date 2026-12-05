@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NEXUS ONE®</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#FCFBF8"><link rel="icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+/* CSS VARIABLES */
+:root{--bg:#FCFBF8;--gold:#C89218;--sg:#E7C46A;--tx:#111;--t2:#4A5265;--mu:#8A8F9D;--w:#fff;--line:#eee8da;--sh:0 8px 28px rgba(60,45,10,.09)}
+/* GLOBAL CSS */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f1eee6;color:var(--tx)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#app{max-width:430px;min-height:100vh;margin:auto;background:var(--bg);position:relative;overflow-x:hidden;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.pg{animation:in .3s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.ct{padding:6px 20px}
+h1.hero{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:8px 0}.g{color:var(--gold)}
+h2{font-size:18px;margin:22px 0 10px}.mut{color:var(--t2);font-size:14px;line-height:1.5}small{color:var(--mu);font-size:12px}
+/* COMPONENT CSS */
+.hd{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 8px}
+.br{text-align:center;display:flex;flex-direction:column}.br b{letter-spacing:.06em}
+.ib{width:42px;height:42px;border-radius:14px;background:var(--w);box-shadow:var(--sh);display:grid;place-items:center;position:relative}
+.dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:9px;background:var(--gold)}
+.dock{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(398px,calc(100% - 24px));display:flex;justify-content:space-around;padding:8px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:28px;box-shadow:var(--sh);z-index:20}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mu);font-size:11px;font-weight:500;padding:6px 8px;border-radius:18px;min-width:62px;transition:.25s}
+.dock button.on{color:var(--gold);background:#fbf3de}
+.btn{display:block;width:100%;padding:15px;border-radius:16px;background:var(--tx);color:#fff;font-weight:600;text-align:center;margin-top:12px}
+.btn.gold{background:linear-gradient(135deg,var(--sg),var(--gold));color:#fff}.btn.ghost{background:var(--w);color:var(--tx);border:1px solid var(--line)}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.qb{background:var(--w);border-radius:18px;box-shadow:var(--sh);padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--t2)}.qb svg{color:var(--gold)}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.sc{background:var(--w);border-radius:18px;padding:14px 10px;box-shadow:var(--sh);text-align:center}.sc b{font-size:24px;display:block}.sc small{font-size:11px}
+.row{display:flex;align-items:center;gap:12px;background:var(--w);border-radius:18px;padding:13px;margin-bottom:10px;box-shadow:var(--sh);width:100%;text-align:left}
+.row .ic{width:40px;height:40px;border-radius:13px;background:#fbf3de;color:var(--gold);display:grid;place-items:center;flex:none}.row div{flex:1;min-width:0}.row b{display:block;font-size:14px}
+.inp{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--w);font:inherit;margin:6px 0}.inp.err{border-color:#c0392b}
+label{font-size:12px;font-weight:600;color:var(--t2)}
+.otps{display:flex;gap:8px;margin:18px 0}.otp{flex:1;min-width:0;height:54px;text-align:center;font-size:22px;border-radius:14px;border:1px solid var(--line);background:#fff}
+.card3d{perspective:900px;margin:16px 0}
+.card{position:relative;height:210px;border-radius:24px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 22px 40px rgba(60,45,10,.22),inset 0 0 0 1px rgba(255,255,255,.5);transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .25s;overflow:hidden}
+.sheen{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);pointer-events:none}
+.ct2,.cb,.cm{position:relative}.card .ct2{display:flex;justify-content:space-between;align-items:center}.card b{letter-spacing:.08em}
+.cn{font-size:20px;font-weight:700}.cb{display:flex;justify-content:space-between;align-items:flex-end}.cb small{color:inherit;opacity:.7}.card small{color:inherit;opacity:.8;font-weight:600;letter-spacing:.1em}
+.mq{background:#fff;padding:3px;border-radius:8px;line-height:0}
+.pc{display:flex;gap:12px;align-items:center}.pc .card3d{flex:0 0 150px;margin:0}.pc .card{height:96px;padding:10px;border-radius:14px;font-size:10px}.pc .cn{font-size:11px}.pc .mq{display:none}
+.av{width:84px;height:84px;border-radius:50%;background:#fbf3de center/cover;display:grid;place-items:center;font-size:30px;color:var(--gold);margin:auto;border:3px solid #fff;box-shadow:var(--sh)}
+.sk{height:72px;border-radius:18px;background:linear-gradient(90deg,#f0ece1,#f8f5ee,#f0ece1);background-size:200%;animation:sk 1.2s infinite;margin-bottom:10px}@keyframes sk{to{background-position:-200%}}
+.emp{text-align:center;padding:28px 12px;background:var(--w);border-radius:18px;box-shadow:var(--sh)}.emp b{display:block;margin-bottom:6px}
+.toast{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);background:var(--tx);color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;z-index:60;animation:in .25s}
+.mb{position:fixed;inset:0;background:rgba(17,17,17,.4);display:grid;place-items:end center;z-index:50;animation:fd .2s}@keyframes fd{from{opacity:0}}
+.md{background:#fff;width:min(430px,100%);border-radius:26px 26px 0 0;padding:22px;box-shadow:var(--sh);animation:in .3s;max-height:88vh;overflow:auto}.md h3{margin-bottom:8px}
+.dr{position:fixed;inset:0;z-index:40;display:flex;pointer-events:none}.dr .ov{flex:1;background:rgba(17,17,17,.4);opacity:0;transition:.3s}.dr .pn{order:-1;width:300px;max-width:84%;background:var(--bg);padding:20px;transform:translateX(-100%);transition:.3s;overflow:auto}
+.dr.open{pointer-events:auto}.dr.open .ov{opacity:1}.dr.open .pn{transform:none}
+.dr .pn button.mi{display:block;width:100%;text-align:left;padding:11px 4px;font-size:14px;color:var(--t2);border-bottom:1px solid var(--line)}
+.sw{display:flex;gap:10px;margin:8px 0}.sw button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:var(--sh)}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
+.center{text-align:center}.splash{min-height:100vh;display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 50% 40%,#f6e7bd,var(--bg) 60%)}
+.splash b{font-size:34px;letter-spacing:.1em}.dots{display:flex;gap:6px;justify-content:center;margin:18px 0}.dots i{width:8px;height:8px;border-radius:8px;background:var(--line);transition:.3s}.dots i.on{width:24px;background:var(--gold)}
+.wv{width:120px;height:120px;margin:20px auto;border-radius:50%;display:grid;place-items:center;color:var(--gold);box-shadow:0 0 0 0 rgba(200,146,24,.4);animation:pl 1.4s infinite}@keyframes pl{to{box-shadow:0 0 0 40px rgba(200,146,24,0)}}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;background:#fbf3de;color:var(--gold);font-size:11px;font-weight:600}
+/* RESPONSIVE CSS */
+@media(max-width:380px){h1.hero{font-size:29px}.qa{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app" aria-live="polite"></div>
+<script>
+/* SUPABASE CONFIG */
+const SUPABASE_URL="https://ztpevsgkvaekjputhoxr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable__cxDjHoucXApqRIOkDqemA_miSfjEWx";
+const VAPID_PUBLIC_KEY="BPMtvkkn46T6uN6-0v-IIudZZk7HdrNZiYNO9A7tbfV-nsJLMeNAIRhZ-EbAcCRnq-ub6C7xP5JMCjr6MXD9TC8"; // public key only, from vapid-keys.html
+const PUBLIC_PROFILE_BASE_URL="https://your-domain.example/profile";
+const DEMO=SUPABASE_URL.startsWith("YOUR_")||!window.supabase; // dev fallback: in-memory data, any 6-digit OTP works
+const sb=DEMO?null:window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+
+/* DATA MODELS */
+const TIERS=[
+{slug:'origin',name:'ORIGIN',sub:'Basic Identity Card',mat:'Matte PVC',price:499,bg:'linear-gradient(135deg,#ffffff,#efe9dc)',fg:'#111',nfc:false,desc:'Your essential NEXUS identity with QR sharing.'},
+{slug:'signet',name:'SIGNET',sub:'Smart Identity Card',mat:'Soft-touch PVC',price:999,bg:'linear-gradient(135deg,#f9f0d6,#e7c46a)',fg:'#111',nfc:true,desc:'NFC and QR in a refined everyday card.'},
+{slug:'mark',name:'MARK',sub:'Premium Identity Card',mat:'Brushed Steel',price:1999,bg:'linear-gradient(135deg,#f1f3f8,#a9b4c8)',fg:'#111',nfc:true,desc:'Cool brushed metal with a precise finish.'},
+{slug:'obsidian',name:'OBSIDIAN',sub:'Executive Identity Card',mat:'Navy Anodised Metal',price:3499,bg:'linear-gradient(135deg,#8ea3c8,#4d628f)',fg:'#fff',nfc:true,desc:'Deep navy metal built for executives.'},
+{slug:'signature',name:'SIGNATURE',sub:'Diamond / VIP Identity Card',mat:'Champagne Gold Metal',price:4999,bg:'linear-gradient(135deg,#f3d98d,#c89218)',fg:'#111',nfc:true,desc:'The premium identity: metal finish, custom design.'},
+{slug:'dark',name:'DARK EDITION',sub:'Limited Edition Identity Card',mat:'Black Ceramic',price:7999,bg:'linear-gradient(135deg,#2a2a2a,#050505)',fg:'#E7C46A',nfc:true,desc:'Limited run in black ceramic with gold detail.'}
+].map(t=>({...t,id:t.slug}));
+
+/* STATE */
+const S={user:null,profile:null,tiers:TIERS,cards:[],links:[],acts:[],orders:[],notes:[],loaded:false,range:7,step:0,draft:{},cust:{},email:'',nextOtp:0,
+cart:JSON.parse(localStorage.getItem('n1cart')||'[]'),ob:0,lastOrder:null};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',card:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18"/>',store:'<path d="M4 8h16l-1 12H5zM8 8a4 4 0 0 1 8 0"/>',activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-3.8M8.2 13l7.6 3.8"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',nfc:'<path d="M8 8a6 6 0 0 1 0 8M12 5a10 10 0 0 1 0 14M16 2a14 14 0 0 1 0 20"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',back:'<path d="M15 5l-7 7 7 7"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+const ago=d=>{const m=Math.max(1,Math.round((Date.now()-new Date(d))/6e4));return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const tierBy=s=>S.tiers.find(t=>t.slug===s||t.id===s);
+const myTier=()=>tierBy(S.profile?.tier_id)||tierBy('signet');
+const profileUrl=()=>PUBLIC_PROFILE_BASE_URL+'/'+(S.profile?.id||'preview');
+const cust=()=>S.cards[0]?.customization||{};
+
+/* DATABASE FUNCTIONS */
+async function q(p){const{data,error}=await p;if(error){console.error(error);toast('Something went wrong. Please try again.');return null}return data}
+function seedDemo(){if(S.profile)return;S.profile={id:'demo-profile',full_name:'Sharad Kumar Gaur',profession:'Creative Professional',company:'Gaur Graphics',bio:'Designing brands, cards and identities.',phone:'',email:S.email||'hello@example.com',tier_id:'signet',location:'India'};
+S.acts=[['profile_view','Rahul Sharma','Viewed your profile',2],['contact_saved','Singhal Bakery Zone','Saved your contact',300],['qr_scan','Amit Verma','Scanned your QR',1500]].map(([type,title,description,m],i)=>({id:i,type,title,description,created_at:new Date(Date.now()-m*6e4).toISOString()}));
+S.notes=[{id:1,title:'Welcome to NEXUS ONE',message:'Your identity is ready to share.',is_read:false,created_at:new Date().toISOString()}]}
+const DB={
+ async getProfile(){return q(sb.from('profiles').select('*').eq('user_id',S.user.id).maybeSingle())},
+ async saveProfile(f){if(DEMO){S.profile={...S.profile,...f};return S.profile}return q(sb.from('profiles').upsert({...f,user_id:S.user.id,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select().single())},
+ async getTiers(){const r=await q(sb.from('card_tiers').select('*').eq('is_active',true).order('display_order'));if(r?.length)S.tiers=TIERS.map(t=>{const x=r.find(y=>y.slug===t.slug);return x?{...t,id:x.id,price:Number(x.price)}:t})},
+ async getUserCards(){return q(sb.from('user_cards').select('*').eq('user_id',S.user.id).order('created_at'))},
+ async saveCustomization(c){if(DEMO){S.cards=[{...(S.cards[0]||{}),customization:c}];return true}
+  let card=S.cards[0];if(!card){card=await q(sb.from('user_cards').insert({user_id:S.user.id,tier_id:myTier().id,card_uid:'N1-'+crypto.randomUUID(),status:'pending',customization:c}).select().single());if(!card)return false;S.cards=[card];return true}
+  const r=await q(sb.from('user_cards').update({customization:c,updated_at:new Date().toISOString()}).eq('id',card.id).select().single());if(r)S.cards[0]=r;return !!r},
+ async getLinks(){return q(sb.from('profile_links').select('*').eq('user_id',S.user.id).order('display_order'))},
+ async createLink(l){if(DEMO){S.links.push({...l,id:Date.now(),is_visible:true});return true}return q(sb.from('profile_links').insert({...l,user_id:S.user.id,display_order:S.links.length}))!==null},
+ async updateLink(id,f){if(DEMO){Object.assign(S.links.find(l=>l.id==id),f);return true}return await q(sb.from('profile_links').update({...f,updated_at:new Date().toISOString()}).eq('id',id).select())!==null},
+ async deleteLink(id){if(DEMO){S.links=S.links.filter(l=>l.id!=id);return true}return await q(sb.from('profile_links').delete().eq('id',id).select())!==null},
+ async getActivities(){return q(sb.from('activities').select('*').eq('user_id',S.user.id).order('created_at',{ascending:false}).limit(500))},
+ async recordActivity(type,title,description,source='direct'){const row={type,title,description,created_at:new Date().toISOString()};
+  if(DEMO){S.acts.unshift({...row,id:Date.now()});return}
+  await q(sb.from('activities').insert({user_id:S.user.id,type,title,description}));
+  await q(sb.from('profile_analytics').insert({user_id:S.user.id,event_type:type==='contact_saved'?'contact_save':type==='profile_shared'?'profile_share':type,source}));S.loaded=false},
+ async getAnalytics(){return q(sb.from('profile_analytics').select('event_type,source,created_at').eq('user_id',S.user.id))},
+ async getOrders(){if(DEMO)return S.orders;return q(sb.from('orders').select('*,order_items(*)').eq('user_id',S.user.id).order('created_at',{ascending:false}))},
+ async createOrder(items,addr,phone){const sub=items.reduce((a,i)=>a+tierBy(i.slug).price*i.qty,0),total=sub+99,num='N1-'+Date.now().toString(36).toUpperCase();
+  const order={order_number:num,status:'placed',total_amount:total,shipping_address:addr,contact_phone:phone,created_at:new Date().toISOString()};
+  if(DEMO){const o={...order,id:num,order_items:items.map(i=>({tier_id:i.slug,quantity:i.qty,unit_price:tierBy(i.slug).price}))};S.orders.unshift(o);return o}
+  const o=await q(sb.from('orders').insert({...order,user_id:S.user.id}).select().single());if(!o)return null;
+  const it=await q(sb.from('order_items').insert(items.map(i=>({order_id:o.id,tier_id:tierBy(i.slug).id,quantity:i.qty,unit_price:tierBy(i.slug).price,customization:i.custom||{}}))));
+  if(it===null)return null;await q(sb.from('notifications').insert({user_id:S.user.id,title:'Order placed',message:'Order '+num+' is confirmed.',type:'order'}));S.loaded=false;return o},
+ async getNotifications(){return q(sb.from('notifications').select('*').eq('user_id',S.user.id).order('created_at',{ascending:false}).limit(50))},
+ async markNotificationRead(id){const n=S.notes.find(x=>x.id==id);if(n)n.is_read=true;if(!DEMO)await q(sb.from('notifications').update({is_read:true}).eq('id',id).select())},
+ async uploadAvatar(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)){toast('Use a JPG, PNG or WebP image');return null}
+  if(file.size>3*1024*1024){toast('Image must be under 3 MB');return null}
+  if(DEMO)return URL.createObjectURL(file);
+  const path=S.user.id+'/avatar-'+Date.now()+'.'+file.type.split('/')[1];const{error}=await sb.storage.from('avatars').upload(path,file,{upsert:true});
+  if(error){console.error(error);toast('Something went wrong. Please try again.');return null}return sb.storage.from('avatars').getPublicUrl(path).data.publicUrl},
+ async getPublic(pid){const{data,error}=await sb.rpc('get_public_profile',{pid});if(error)console.error(error);return data},
+ async publicEvent(pid,ev,src){if(!DEMO)await sb.rpc('record_public_event',{pid,ev,src})}
+};
+async function load(force){if(S.loaded&&!force)return;
+ if(DEMO){seedDemo();S.loaded=true;return}
+ const[p,,c,l,a,o,n]=await Promise.all([DB.getProfile(),DB.getTiers(),DB.getUserCards(),DB.getLinks(),DB.getActivities(),DB.getOrders(),DB.getNotifications()]);
+ S.profile=p||S.profile||{};S.cards=c||[];S.links=l||[];S.acts=a||[];S.orders=o||[];S.notes=n||[];S.loaded=true}
+
+/* AUTH FUNCTIONS */
+async function sendOtp(){const e=($('#em')?.value||S.email||'').trim().toLowerCase();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$('#em')?.classList.add('err');return toast('Enter a valid email address')}
+ if(Date.now()<S.nextOtp&&e===S.email)return toast('Please wait before requesting another code');
+ S.email=e;
+ if(!DEMO){const{error}=await sb.auth.signInWithOtp({email:e,options:{shouldCreateUser:true}});if(error){console.error(error);return toast('Could not send the code. Please try again.')}}
+ S.nextOtp=Date.now()+60000;go('otp')}
+async function verifyOtp(){const code=$$('.otp').map(i=>i.value).join('');
+ const bad=()=>{$$('.otp').forEach(i=>i.style.borderColor='#c0392b');toast('Invalid code. Check and try again.')};
+ if(code.length<6)return bad();
+ if(DEMO)S.user={id:'demo'};else{const{data,error}=await sb.auth.verifyOtp({email:S.email,token:code,type:'email'});if(error||!data.user){console.error(error);return bad()}S.user=data.user;S.email=data.user.email||S.email}
+ S.loaded=false;await load(true);go(S.profile?.full_name?'home':'setup')}
+async function logoutUser(){unsubscribeLive();if(!DEMO)await sb.auth.signOut();S.user=null;S.loaded=false;S.profile=null;go('login')}
+
+/* UI COMPONENTS */
+function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+function modal(h){closeModal();const m=document.createElement('div');m.id='modal';m.className='mb';m.innerHTML='<div class="md" role="dialog" aria-modal="true">'+h+'</div>';m.onclick=e=>{if(e.target===m)closeModal()};document.body.appendChild(m)}
+function closeModal(){$('#modal')?.remove()}
+function qrSvg(text,size){if(window.qrcode){const k=qrcode(0,'M');k.addData(text);k.make();return k.createSvgTag({cellSize:3,margin:0,scalable:true}).replace('<svg','<svg width="'+size+'" height="'+size+'" role="img" aria-label="QR code"')}
+ let h=0;for(const c of text)h=(h*31+c.charCodeAt(0))>>>0;let r='';for(let y=0;y<21;y++)for(let x=0;x<21;x++){h=(h*1103515245+12345)>>>0;if(h>>16&1)r+='<rect x="'+x+'" y="'+y+'" width="1" height="1"/>'}
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 21 21" role="img" aria-label="QR placeholder">'+r+'</svg>'}
+function cardHTML(t,p,c={},id=''){return `<div class="card3d" data-tilt><div class="card" ${id} style="background:${t.bg};color:${t.fg}"><div class="sheen"></div><div class="ct2"><b>NEXUS ONE®</b>${c.nfc===false||!t.nfc?'':ic('nfc',20)}</div><div class="cm"><small style="${c.accent?'color:'+c.accent+';opacity:1':''}">${t.name}</small><div class="cn">${esc(p.full_name||'Your Name')}</div></div><div class="cb"><small>Powered by Gaur Graphics</small>${c.qr===false?'':'<div class="mq">'+qrSvg(profileUrl(),54)+'</div>'}</div></div></div>`}
+const skel=()=>'<div class="ct"><div class="sk"></div><div class="sk" style="height:200px"></div><div class="sk"></div></div>';
+const empty=(t,m,b)=>`<div class="emp"><b>${t}</b><p class="mut">${m}</p>${b?`<button class="btn gold" data-go="share">${b}</button>`:''}</div>`;
+const stats=()=>{const c=t=>S.acts.filter(a=>a.type===t).length;return DEMO?{v:256+c('profile_view')-1,q:112+c('qr_scan')-1,n:48+c('nfc_tap'),c:19+c('contact_saved')-1}:{v:c('profile_view'),q:c('qr_scan'),n:c('nfc_tap'),c:c('contact_saved')}};
+const statRow=s=>`<div class="st">${[['Profile Views',s.v],['QR Scans',s.q],['NFC Taps',s.n]].map(([l,v])=>`<div class="sc"><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
+const actList=a=>a.length?a.map(x=>`<div class="row"><span class="ic">${ic(x.type==='qr_scan'?'qr':x.type==='nfc_tap'?'nfc':x.type==='contact_saved'?'user':'activity')}</span><div><b>${esc(x.title)}</b><small>${esc(x.description)}</small></div><small>${ago(x.created_at)}</small></div>`).join(''):empty('No connections yet','Start sharing your NEXUS ONE identity to build your network.','Share Profile');
+const NAVS=[['home','Home','home'],['card','My Card','card'],['store','Store','store'],['activity','Activity','activity'],['profile','Profile','user']];
+const dock=r=>`<nav class="dock" aria-label="Main">${NAVS.map(([k,l,i])=>`<button data-go="${k}" class="${r===k?'on':''}" aria-label="${l}" ${r===k?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('')}</nav>`;
+const drawer=()=>{const p=S.profile||{};const M=[['home','Home'],['card','My Card'],['edit-profile','My Profile'],['qr','My QR'],['nfc','NFC Connect'],['activity','Activity'],['plan','My Plan'],['links','My Links'],['orders','My Orders'],['settings','Settings'],['store','Help & Support'],['plan','About NEXUS ONE']];
+ return `<div class="dr" id="dr"><div class="pn"><b style="letter-spacing:.08em">NEXUS ONE®</b><br><small>Powered by Gaur Graphics</small><div class="center" style="margin:16px 0"><div class="av" ${p.avatar_url?`style="background-image:url('${esc(p.avatar_url)}')"`:''}>${p.avatar_url?'':esc((p.full_name||'N')[0])}</div><b>${esc(p.full_name)}</b><br><small>${esc(p.profession)}</small><br><span class="pill">${myTier().name}</span></div>${M.map(([r,l])=>`<button class="mi" data-go="${r}">${l}</button>`).join('')}<div class="emp" style="margin-top:16px"><b>Upgrade to SIGNATURE</b><button class="btn gold" data-go="product/signature">Upgrade Now</button></div></div><div class="ov" data-act="drawer"></div></div>`};
+function page(r,title,body,main){const hd=main?`<header class="hd"><button class="ib" data-act="drawer" aria-label="Open menu">${ic('menu')}</button><div class="br"><b>NEXUS ONE®</b><small>Powered by Gaur Graphics</small></div><button class="ib" data-go="notifications" aria-label="Notifications">${ic('bell')}${S.notes.some(n=>!n.is_read)?'<i class="dot"></i>':''}</button></header>`:`<header class="hd"><button class="ib" data-act="back" aria-label="Back">${ic('back')}</button><div class="br"><b>${title}</b></div><span class="ib" style="visibility:hidden"></span></header>`;
+ return `<div class="pg">${hd}<main class="ct">${body}</main></div>${dock(r)}${drawer()}`}
+
+/* SCREEN RENDERERS */
+const STEPS=[['photo','Add a profile photo'],['full_name','What is your name?'],['profession','Your profession'],['company','Company'],['bio','Short bio'],['contact','Email and phone'],['links','Social links'],['location','Location']];
+const FIELDS={full_name:['full_name'],profession:['profession'],company:['company'],bio:['bio'],contact:['phone','email'],links:['whatsapp','instagram','linkedin','youtube','website'],location:['location']};
+const inp=(k,v,ph)=>`<label for="f_${k}">${ph}</label><input class="inp" id="f_${k}" name="${k}" value="${esc(v)}" placeholder="${ph}">`;
+const SCREENS={
+splash:async()=>({html:`<div class="splash pg"><div><b>NEXUS ONE®</b><p class="mut" style="margin-top:8px">Powered by Gaur Graphics</p></div></div>`}),
+onboarding:async()=>{const D=[['Your Identity, Connected.','Create your professional identity in one place.'],['Tap. Share. Connect.','Share your identity instantly through NFC, QR or your profile link.'],['One Card. Everything About You.','Your professional profile, links and contact information — always ready to share.']][S.ob];
+ return{html:`<div class="ct pg" style="padding-top:60px;min-height:100vh"><button class="mut" style="float:right" data-act="skip">Skip</button><div class="wv" style="margin-top:90px">${ic(['activity','nfc','card'][S.ob],44)}</div><h1 class="hero center">${D[0]}</h1><p class="mut center">${D[1]}</p><div class="dots">${[0,1,2].map(i=>`<i class="${i===S.ob?'on':''}"></i>`).join('')}</div><button class="btn gold" data-act="obnext">${S.ob===2?'Get Started':'Next'}</button></div>`}},
+login:async()=>({html:`<div class="ct pg" style="padding-top:70px"><b style="letter-spacing:.08em">NEXUS ONE®</b><h1 class="hero" style="margin-top:30px">Welcome Back</h1><p class="mut">Connect to your NEXUS ONE identity.</p>${DEMO?'<p class="pill" style="margin-top:10px">Demo mode: any 6-digit code works</p>':''}<input id="em" class="inp" type="email" autocomplete="email" inputmode="email" placeholder="Enter your email" style="margin-top:22px"><button class="btn gold" data-act="send">Send OTP</button><p class="mut center" style="margin-top:20px;font-size:12px">By continuing, you agree to Terms &amp; Privacy Policy.</p></div>`}),
+otp:async()=>{const m=esc(S.email);
+ return{html:`<div class="ct pg" style="padding-top:70px"><button class="ib" data-go="login" aria-label="Back">${ic('back')}</button><h1 class="hero" style="margin-top:24px">Verify Your Number</h1><p class="mut">Enter the 6-digit code sent to<br><b>${m}</b></p><div class="otps">${[0,1,2,3,4,5].map(i=>`<input class="otp" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit ${i+1}">`).join('')}</div><button class="btn gold" data-act="verify">Verify &amp; Continue</button><button class="btn ghost" id="rs" data-act="resend" disabled></button></div>`,
+ after(){const ins=$$('.otp');ins[0].focus();ins.forEach((el,i)=>{el.oninput=()=>{el.value=el.value.replace(/\D/g,'');if(el.value&&ins[i+1])ins[i+1].focus()};el.onkeydown=e=>{if(e.key==='Backspace'&&!el.value&&ins[i-1])ins[i-1].focus()};el.onpaste=e=>{e.preventDefault();const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);[...d].forEach((c,k)=>ins[k].value=c);ins[Math.min(d.length,5)].focus()}});
+  clearInterval(S.timer);const tick=()=>{const s=Math.ceil((S.nextOtp-Date.now())/1000),b=$('#rs');if(!b){clearInterval(S.timer);return}b.disabled=s>0;b.textContent=s>0?'Resend OTP in '+s+'s':'Resend OTP'};tick();S.timer=setInterval(tick,1000)}}},
+setup:async()=>{const[k,label]=STEPS[S.step];const p={...S.profile,...S.draft};const um=S.user?.user_metadata||{};if(!p.full_name)p.full_name=um.full_name||um.name||'';
+ const body=k==='photo'?`<div class="av" id="avp" ${p.avatar_url?`style="background-image:url('${esc(p.avatar_url)}')"`:''}>${p.avatar_url?'':ic('user',34)}</div><input type="file" id="avf" accept="image/*" class="inp">`:k==='bio'?`<textarea class="inp" name="bio" rows="4" placeholder="Short bio">${esc(p.bio)}</textarea>`:FIELDS[k].map(f=>inp(f,f==='email'?(p.email||S.email):p[f],f[0].toUpperCase()+f.slice(1))).join('');
+ return{html:`<div class="ct pg" style="padding-top:50px"><small>${S.step+1} / 8</small><h1 class="hero">${S.step?label:'Create Your NEXUS Identity'}</h1><p class="mut">${S.step?'':label}</p><div style="margin-top:16px">${body}</div><button class="btn gold" data-act="snext">${S.step===7?'Finish':'Continue'}</button>${S.step?'<button class="btn ghost" data-act="sback">Back</button>':''}</div>`}},
+home:async()=>{const t=myTier(),p=S.profile;
+ return{html:page('home','',`<h1 class="hero">Your Identity,<br><span class="g">Connected.</span></h1><p class="mut">Tap, Share and Grow your network with NEXUS ONE.</p>${cardHTML(t,p,cust())}<div class="qa">${[['share','Share Profile','share'],['qr','My QR','qr'],['nfc','NFC Connect','nfc'],['edit','Edit Profile','edit-profile']].map(([i,l,r])=>`<button class="qb" data-go="${r}">${ic(i)}<span>${l}</span></button>`).join('')}</div>${statRow(stats())}<h2>Recent Connections</h2>${actList(S.acts.slice(0,3))}${S.acts.length?'<button class="btn ghost" data-go="activity">View All</button>':''}`,1)}},
+card:async()=>{const t=myTier(),p=S.profile;S.cust={...cust()};
+ return{html:page('card','',`<h1 class="hero" style="font-size:28px">My Card</h1><p class="mut">Manage, customize and share your NEXUS ONE identity.</p><span class="pill" style="margin-top:8px">${t.name}</span><div id="cp">${cardHTML(t,p,S.cust)}</div><div class="qa">${[['share','Share Card','share'],['qr','My QR','qr'],['nfc','NFC Connect','nfc'],['link','My Links','links']].map(([i,l,r])=>`<button class="qb" data-go="${r}">${ic(i)}<span>${l}</span></button>`).join('')}</div><h2>Card Details</h2><div class="row"><div><b>${t.sub}</b><small>${t.mat} · ${t.nfc?'NFC + QR':'QR only'}</small></div></div><h2>Customize Card</h2><div class="row" style="display:block"><label>Accent</label><div class="sw">${['#C89218','#111111','#4A5265','#8A5A44'].map(c=>`<button style="background:${c}" data-act="accent" data-v="${c}" aria-label="Accent ${c}"></button>`).join('')}</div><div class="tg"><span>Show QR</span><input type="checkbox" data-act="tgqr" ${S.cust.qr===false?'':'checked'}></div><div class="tg"><span>Show NFC symbol</span><input type="checkbox" data-act="tgnfc" ${S.cust.nfc===false?'':'checked'}></div><button class="btn gold" data-act="savecust">Save Customization</button></div>`,1)}},
+store:async()=>{const h=tierBy('signature');
+ return{html:page('store','',`<h1 class="hero" style="font-size:28px">NEXUS ONE Store</h1><p class="mut">Choose your identity. Pick your NEXUS ONE card.</p>${cardHTML(h,{full_name:'The Premium Identity'},{qr:false})}<p class="mut center">Metal Finish · NFC Enabled · Custom Design</p><button class="btn gold" data-go="product/signature">Order Now</button><h2>Card Collections</h2>${S.tiers.map(t=>`<button class="row" data-go="product/${t.slug}"><div><b>${t.name}</b><small>${t.sub} · ${t.mat}</small></div><b>${money(t.price)}</b></button>`).join('')}`,1)}},
+product:async a=>{const t=tierBy(a)||S.tiers[0];S.qty=1;
+ return{html:page('store','Product',`${cardHTML(t,S.profile,{},'')}<h1 class="hero" style="font-size:26px">${t.name}</h1><span class="pill">${t.sub}</span><p class="mut" style="margin-top:8px">${t.desc}</p><div class="row" style="display:block;margin-top:14px"><div class="tg"><span>Material</span><b>${t.mat}</b></div><div class="tg"><span>NFC</span><b>${t.nfc?'Yes':'No'}</b></div><div class="tg"><span>QR</span><b>Yes</b></div><div class="tg"><span>Customization</span><b>Name and accent</b></div><div class="tg"><span>Quantity</span><span><button class="ib" style="display:inline-grid" data-act="qty" data-v="-1" aria-label="Decrease">−</button> <b id="qv">1</b> <button class="ib" style="display:inline-grid" data-act="qty" data-v="1" aria-label="Increase">+</button></span></div><div class="tg"><b>${money(t.price)}</b></div></div><button class="btn ghost" data-act="addcart" data-v="${t.slug}">Add to Cart</button><button class="btn gold" data-act="buynow" data-v="${t.slug}">Buy Now</button>`)}},
+cart:async()=>{const sub=S.cart.reduce((a,i)=>a+tierBy(i.slug).price*i.qty,0);
+ return{html:page('store','Cart',S.cart.length?`${S.cart.map((i,n)=>{const t=tierBy(i.slug);return`<div class="row"><div><b>${t.name}</b><small>${t.sub} · ${money(t.price)}</small></div><button class="ib" data-act="cq" data-n="${n}" data-v="-1" aria-label="Decrease">−</button><b>${i.qty}</b><button class="ib" data-act="cq" data-n="${n}" data-v="1" aria-label="Increase">+</button><button class="ib" data-act="crm" data-n="${n}" aria-label="Remove">${ic('trash',18)}</button></div>`}).join('')}<div class="row" style="display:block"><div class="tg"><span>Subtotal</span><b>${money(sub)}</b></div><div class="tg"><span>Shipping</span><b>${money(99)}</b></div><div class="tg"><span>Total</span><b>${money(sub+99)}</b></div></div><button class="btn gold" data-go="checkout">Continue to Checkout</button>`:empty('Your cart is empty','Pick a NEXUS ONE card to get started.')+'<button class="btn gold" data-go="store">Browse Store</button>')}},
+checkout:async()=>{if(!S.cart.length)return SCREENS.cart();const sub=S.cart.reduce((a,i)=>a+tierBy(i.slug).price*i.qty,0);
+ return{html:page('store','Checkout',`${S.cart.map(i=>`<div class="row"><div><b>${tierBy(i.slug).name} × ${i.qty}</b><small>Name and accent as customized</small></div></div>`).join('')}<label for="addr">Delivery Address</label><textarea class="inp" id="addr" rows="3" placeholder="House, street, city, PIN"></textarea><label for="cph">Contact Number</label><input class="inp" id="cph" value="${esc(S.profile?.phone||'')}"><div class="row" style="display:block;margin-top:10px"><div class="tg"><span>Order Summary</span><b>${money(sub+99)}</b></div><small>Payment gateway not connected in this prototype.</small></div><button class="btn gold" data-act="place">Place Order</button>`)}},
+success:async()=>{const o=S.lastOrder;if(!o)return SCREENS.orders();
+ return{html:page('store','Order Confirmed',`<div class="center"><div class="wv">${ic('box',40)}</div><h1 class="hero">Order Confirmed</h1><p class="mut">Order ID <b>${esc(o.order_number)}</b><br>Status: Placed<br>Estimated delivery: 5–7 days</p></div><button class="btn gold" data-go="orders">Track Order</button><button class="btn ghost" data-go="store">Continue Shopping</button>`)}},
+orders:async()=>({html:page('profile','My Orders',S.orders.length?S.orders.map((o,n)=>`<button class="row" data-act="order" data-n="${n}"><span class="ic">${ic('box')}</span><div><b>${esc(o.order_number)}</b><small>${new Date(o.created_at).toLocaleDateString()} · ${esc(o.status)}</small></div><b>${money(o.total_amount)}</b></button>`).join(''):empty('No orders yet','Your card orders will show up here.')+'<button class="btn gold" data-go="store">Browse Store</button>')}),
+activity:async()=>{const days=S.range,now=Date.now(),b=Array(7).fill(0),sz=days/7;S.acts.forEach(a=>{const age=(now-new Date(a.created_at))/864e5;if(age<days)b[6-Math.floor(age/sz)]++});
+ const d=DEMO&&!b.some(x=>x>2)?[18,32,26,44,38,57,41]:b,m=Math.max(...d,1),s=stats();
+ return{html:page('activity','',`<h1 class="hero" style="font-size:28px">Activity</h1><p class="mut">Track your card performance and interactions.</p><div class="st" style="grid-template-columns:repeat(2,1fr)">${[['Profile Views',s.v],['QR Scans',s.q],['NFC Taps',s.n],['New Contacts',s.c]].map(([l,v])=>`<div class="sc"><b>${v}</b><small>${l}</small></div>`).join('')}</div><h2>Activity Insights</h2><div style="display:flex;gap:6px;margin-bottom:10px">${[7,30,90].map(r=>`<button class="pill" style="${S.range===r?'background:var(--gold);color:#fff':''}" data-act="range" data-v="${r}">Last ${r} Days</button>`).join('')}</div><div class="row" style="display:block"><svg viewBox="0 0 280 120" width="100%" role="img" aria-label="Activity chart">${d.map((v,i)=>`<rect x="${i*40+8}" y="${110-v/m*100}" width="24" height="${v/m*100}" rx="6" fill="${i===6?'#C89218':'#E7C46A'}"/>`).join('')}</svg></div><h2>Recent Activities</h2>${actList(S.acts.slice(0,15))}`,1)}},
+profile:async()=>{const p=S.profile,s=stats();
+ return{html:page('profile','',`<div class="center"><div class="av" ${p.avatar_url?`style="background-image:url('${esc(p.avatar_url)}')"`:''}>${p.avatar_url?'':esc((p.full_name||'N')[0])}</div><h1 class="hero" style="font-size:24px">${esc(p.full_name)} ${p.is_verified?'✓':''}</h1><p class="mut">${esc(p.profession)}${p.company?' · '+esc(p.company):''}</p><span class="pill">Premium Member · ${myTier().name}</span></div>${statRow(s)}<h2>Manage your identity</h2>${[['edit-profile','My Profile','user'],['card','My Card','card'],['orders','My Orders','box'],['plan','My Plan','store'],['settings','Settings','gear'],['store','Help & Support','bell']].map(([r,l,i])=>`<button class="row" data-go="${r}"><span class="ic">${ic(i)}</span><div><b>${l}</b></div></button>`).join('')}<button class="btn ghost" data-act="logout">Logout</button>`,1)}},
+'edit-profile':async()=>{const p=S.profile;
+ return{html:page('profile','Edit Profile',`<div class="av" id="avp" ${p.avatar_url?`style="background-image:url('${esc(p.avatar_url)}')"`:''}>${p.avatar_url?'':ic('user',34)}</div><input type="file" id="avf" accept="image/*" class="inp"><form id="pf">${['full_name','profession','company','bio','phone','email','website','whatsapp','instagram','linkedin','youtube','location'].map(k=>inp(k,p[k],k.replace('_',' ').replace(/^./,c=>c.toUpperCase()))).join('')}</form><button class="btn gold" data-act="saveprofile">Save Changes</button>`)}},
+qr:async()=>({html:page('card','Your NEXUS QR',`<div class="center"><div class="row" style="justify-content:center;padding:26px"><div style="width:230px" id="qrb">${qrSvg(profileUrl(),230)}</div></div><p class="mut">Scan to connect with me</p><small>${esc(profileUrl())}</small></div><button class="btn gold" data-act="dlqr">Download QR</button><button class="btn ghost" data-act="share">Share QR</button><button class="btn ghost" data-act="copy">Copy Profile Link</button>`)}),
+nfc:async()=>({html:page('card','NFC Connect',`<div class="center"><div class="wv">${ic('nfc',44)}</div><h1 class="hero" style="font-size:26px">Ready to Connect</h1><p class="mut">Bring your NEXUS ONE card near a compatible device. This prototype simulates NFC; real tap reading needs a native app.</p></div><button class="btn gold" data-act="nfctest">Test NFC</button>`)}),
+share:async()=>{const p=S.profile;return{html:page('home','Share Profile',`<div class="pc">${cardHTML(myTier(),p,cust())}<div><b>${esc(p.full_name)}</b><p class="mut">${esc(p.profession)}</p></div></div><a class="row" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" data-act="wa" href="https://wa.me/?text=${encodeURIComponent('Connect with me on NEXUS ONE: '+profileUrl())}"><span class="ic">${ic('share')}</span><div><b>WhatsApp</b></div></a>${[['copy','Copy Link','link'],['share','Share','share'],['go:qr','QR','qr'],['go:nfc','NFC','nfc']].map(([a,l,i])=>`<button class="row" ${a.startsWith('go:')?`data-go="${a.slice(3)}"`:`data-act="${a}"`}><span class="ic">${ic(i)}</span><div><b>${l}</b></div></button>`).join('')}<button class="btn ghost" data-go="public/${esc(p.id||'')}">Preview Public Profile</button>`)}},
+public:async a=>{let p=S.profile,links=S.links,own=!a||a===S.profile?.id;
+ if(!own){const r=await DB.getPublic(a);if(!r)return{html:'<div class="ct pg" style="padding-top:60px">'+empty('Profile not found','This link may be wrong or no longer shared.')+'</div>'};p=r.profile;links=r.links;DB.publicEvent(a,'profile_view','link')}
+ S.pub=p;const href=(pre,v)=>pre+encodeURIComponent(v);
+ return{html:`<div class="ct pg" style="padding-top:40px"><div class="center"><div class="av" ${p.avatar_url?`style="background-image:url('${esc(p.avatar_url)}')"`:''}>${p.avatar_url?'':esc((p.full_name||'N')[0])}</div><h1 class="hero" style="font-size:26px">${esc(p.full_name)}</h1><p class="mut">${esc(p.profession)}${p.company?' · '+esc(p.company):''}</p><p class="mut" style="margin-top:8px">${esc(p.bio)}</p></div><div class="qa" style="grid-template-columns:repeat(3,1fr)">${p.phone?`<a class="qb" style="text-decoration:none" href="tel:${esc(p.phone)}">${ic('bell')}<span>Call</span></a>`:''}${p.whatsapp?`<a class="qb" style="text-decoration:none" href="https://wa.me/${esc(String(p.whatsapp).replace(/\D/g,''))}" target="_blank" rel="noopener">${ic('share')}<span>WhatsApp</span></a>`:''}${p.email?`<a class="qb" style="text-decoration:none" href="mailto:${esc(p.email)}">${ic('link')}<span>Email</span></a>`:''}</div><h2>Links</h2>${links.filter(l=>l.is_visible!==false).map(l=>`<a class="row" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${/^https?:\/\//.test(l.url)?esc(l.url):'#'}"><span class="ic">${ic('link')}</span><div><b>${esc(l.title)}</b><small>${esc(l.type)}</small></div></a>`).join('')||'<p class="mut">No public links yet.</p>'}<button class="btn gold" data-act="savecontact">Save Contact</button><button class="btn ghost" data-act="share">Share Profile</button><p class="center" style="margin-top:20px"><b style="letter-spacing:.08em">NEXUS ONE®</b><br><small>Powered by Gaur Graphics</small></p>${S.user?'<button class="btn ghost" data-act="back">Back to app</button>':''}</div>`}},
+links:async()=>({html:page('card','My Links',(S.links.length?S.links.map(l=>`<div class="row"><span class="ic">${ic('link')}</span><div><b>${esc(l.title)}</b><small>${esc(l.url)}</small></div><input type="checkbox" data-act="vis" data-id="${l.id}" aria-label="Visible" ${l.is_visible?'checked':''}><button class="ib" data-act="dellink" data-id="${l.id}" aria-label="Delete">${ic('trash',18)}</button></div>`).join(''):empty('No links yet','Add your website or social profiles.'))+'<button class="btn gold" data-act="addlink">Add Link</button>')}),
+plan:async()=>{const t=myTier();return{html:page('profile','My Plan',`<div class="row" style="display:block"><b>${t.name}</b> <span class="pill">Current</span><p class="mut">${t.sub}: ${t.nfc?'NFC, ':''}QR, Profile, Analytics.</p></div><h2>Upgrade options</h2>${S.tiers.map(x=>`<button class="row" data-go="product/${x.slug}"><div><b>${x.name}</b><small>${x.sub}</small></div><b>${money(x.price)}</b></button>`).join('')}`)}},
+settings:async()=>({html:page('profile','Settings',[['Account','Email: '+(S.profile?.email||S.email)],['Notifications','Order and activity alerts are on'],['Privacy','Public profile shows only the details you add'],['Appearance','Light'],['Security','Sign-in uses a one-time code'],['About','NEXUS ONE® · Powered by Gaur Graphics']].map(([a,b])=>`<div class="row"><div><b>${a}</b><small>${b}</small></div></div>`).join('')+(DEMO?'<button class="btn ghost" data-act="reset">Reset Demo Data</button>':'')+'<button class="btn ghost" data-act="logout">Logout</button>')}),
+notifications:async()=>({html:page('home','Notifications',alertBtn()+(S.notes.length?S.notes.map(n=>`<button class="row" data-act="read" data-id="${n.id}" style="${n.is_read?'opacity:.6':''}"><span class="ic">${ic('bell')}</span><div><b>${esc(n.title)}</b><small>${esc(n.message)}</small></div><small>${ago(n.created_at)}</small></button>`).join(''):empty('All caught up','Order and activity updates appear here.')))})
+};
+
+/* LIVE NOTIFICATIONS (Supabase Realtime) */
+const alertBtn=()=>localStorage.n1push?'':'<button class="btn ghost" data-act="alerts">Turn on phone alerts</button>';
+const b64u=t=>{const b=(t+'='.repeat((4-t.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(b),c=>c.charCodeAt(0))};
+function sysNotify(n){try{if(!localStorage.n1push&&'Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification(n.title||'NEXUS ONE',{body:n.message||''})}catch(e){console.error(e)}}
+function liveRefresh(){if(['home','activity','notifications'].includes(location.hash.slice(2).split('/')[0]))render()}
+function subscribeLive(){if(DEMO||!S.user||S.chan)return;const f='user_id=eq.'+S.user.id;
+ S.chan=sb.channel('live-'+S.user.id)
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:f},p=>{S.notes.unshift(p.new);toast((p.new.title||'New update')+': '+(p.new.message||''));sysNotify(p.new);liveRefresh()})
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'activities',filter:f},p=>{S.acts.unshift(p.new);liveRefresh()})
+ .subscribe(st=>{if(st==='CHANNEL_ERROR')console.error('Realtime channel error')})}
+function unsubscribeLive(){if(sb&&S.chan){sb.removeChannel(S.chan);S.chan=null}}
+/* ROUTER */
+const OPEN=['splash','onboarding','login','otp','public'];
+function go(r){if(location.hash==='#/'+r)render();else location.hash='#/'+r}
+let rid=0;
+async function render(){const my=++rid;const[r,a]=location.hash.slice(2).split('/');
+ if(!r)return go(S.user?'home':'login');
+ if(!SCREENS[r])return go('home');
+ if(!S.user&&!OPEN.includes(r))return go('login');
+ $('#app').innerHTML=skel();closeModal();
+ if(S.user&&!S.loaded)await load();
+ subscribeLive();
+ const res=await SCREENS[r](a);if(my!==rid)return;
+ $('#app').innerHTML=res.html;window.scrollTo(0,0);res.after&&res.after()}
+
+/* EVENT HANDLERS */
+const NFC={async scan(onState){onState('Scanning…');await new Promise(r=>setTimeout(r,1200));onState('NEXUS ONE Detected');await new Promise(r=>setTimeout(r,900));onState('Connected');return true}}; // replace with native NFC later
+const cartSave=()=>localStorage.setItem('n1cart',JSON.stringify(S.cart));
+const vcard=p=>`BEGIN:VCARD\nVERSION:3.0\nFN:${p.full_name||''}\nTITLE:${p.profession||''}\nORG:${p.company||''}\nTEL:${p.phone||''}\nEMAIL:${p.email||''}\nEND:VCARD`;
+const dl=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
+function readForm(){const o={};$$('#app [name]').forEach(i=>o[i.name]=i.value.trim());return o}
+async function wireAvatar(){const f=$('#avf');if(f)f.onchange=async()=>{const u=await DB.uploadAvatar(f.files[0]);if(u){S.draft.avatar_url=u;$('#avp').style.backgroundImage=`url('${u}')`;$('#avp').innerHTML=''}}}
+const A={
+ drawer(){$('#dr').classList.toggle('open')},back(){history.length>1?history.back():go('home')},
+ skip(){localStorage.n1ob=1;go('login')},obnext(){if(S.ob<2){S.ob++;render()}else{localStorage.n1ob=1;S.ob=0;go('login')}},
+ send:sendOtp,verify:verifyOtp,
+async resend(){await sendOtp()},
+ async snext(){Object.assign(S.draft,readForm());if(S.step<7){S.step++;await render();wireAvatar();return}
+  const f={...S.draft};if(!f.email)f.email=S.email;const r=await DB.saveProfile(f);if(!r)return;S.step=0;S.draft={};S.loaded=false;await load(true);modal('<h3>Your NEXUS identity is ready.</h3><p class="mut">Share it with a tap, a scan or a link.</p><button class="btn gold" data-act="close" data-go="home">Continue</button>')},
+ sback(){Object.assign(S.draft,readForm());S.step--;render().then(wireAvatar)},
+ async saveprofile(){const f={...readForm(),...(S.draft.avatar_url?{avatar_url:S.draft.avatar_url}:{})};const r=await DB.saveProfile(f);if(r){S.draft={};S.loaded=false;toast('Profile updated');go('profile')}},
+ accent(el){S.cust.accent=el.dataset.v;$('#cp').innerHTML=cardHTML(myTier(),S.profile,S.cust)},
+ tgqr(el){S.cust.qr=el.checked;$('#cp').innerHTML=cardHTML(myTier(),S.profile,S.cust)},tgnfc(el){S.cust.nfc=el.checked;$('#cp').innerHTML=cardHTML(myTier(),S.profile,S.cust)},
+ async savecust(){if(await DB.saveCustomization(S.cust))toast('Card updated')},
+ qty(el){S.qty=Math.max(1,S.qty+Number(el.dataset.v));$('#qv').textContent=S.qty},
+ addcart(el){const s=el.dataset.v,i=S.cart.find(x=>x.slug===s);i?i.qty+=S.qty:S.cart.push({slug:s,qty:S.qty,custom:cust()});cartSave();toast('Card added');go('cart')},
+ buynow(el){A.addcart(el)},
+ cq(el){const i=S.cart[el.dataset.n];i.qty=Math.max(1,i.qty+Number(el.dataset.v));cartSave();render()},crm(el){S.cart.splice(el.dataset.n,1);cartSave();render()},
+ async place(){const addr=$('#addr').value.trim(),ph=$('#cph').value.trim();if(addr.length<10||ph.length<10)return toast('Add a full address and contact number');
+  const o=await DB.createOrder(S.cart,addr,ph);if(!o)return;S.lastOrder=o;S.cart=[];cartSave();toast('Order created');go('success')},
+ order(el){const o=S.orders[el.dataset.n];modal(`<h3>${esc(o.order_number)}</h3><p class="mut">Status: ${esc(o.status)}<br>Placed: ${new Date(o.created_at).toLocaleString()}<br>Address: ${esc(o.shipping_address)}<br>Total: ${money(o.total_amount)}</p>${(o.order_items||[]).map(i=>`<div class="tg"><span>${esc(tierBy(i.tier_id)?.name||'Card')} × ${i.quantity}</span><b>${money(i.unit_price)}</b></div>`).join('')}<button class="btn ghost" data-act="close">Close</button>`)},
+ range(el){S.range=Number(el.dataset.v);render()},
+ close:closeModal,
+ async copy(){try{await navigator.clipboard.writeText(profileUrl());toast('Link copied')}catch(e){prompt('Copy your link',profileUrl())}},
+ async share(){const d={title:'NEXUS ONE®',text:'Connect with me on NEXUS ONE',url:profileUrl()};if(navigator.share){try{await navigator.share(d);DB.recordActivity('profile_shared','Profile shared','You shared your profile','link')}catch(e){}}else A.copy()},
+ wa(){DB.recordActivity('profile_shared','Profile shared','Shared via WhatsApp','link')},
+ dlqr(){dl('nexus-one-qr.svg',new Blob([$('#qrb').innerHTML],{type:'image/svg+xml'}));toast('QR downloaded')},
+ async nfctest(){modal('<div class="center"><div class="wv">'+ic('nfc',44)+'</div><h3 id="ns">Scanning…</h3><button class="btn gold" id="nop" style="display:none" data-act="nfcopen">Open Profile</button></div>');
+  await NFC.scan(t=>{const e=$('#ns');if(e)e.textContent=t});toast('NFC detected');DB.recordActivity('nfc_tap','NFC tap','Simulated NFC connection','nfc');const b=$('#nop');if(b)b.style.display='block'},
+ nfcopen(){closeModal();go('public/'+(S.profile.id||''))},
+ savecontact(){const p=S.pub||S.profile;dl((p.full_name||'contact')+'.vcf',new Blob([vcard(p)],{type:'text/vcard'}));toast('Contact saved');if(S.user&&p===S.profile)return;const id=location.hash.split('/')[2];id&&DB.publicEvent(id,'contact_save','link')},
+ addlink(){modal('<h3>Add Link</h3><input class="inp" id="lt" placeholder="Title"><select class="inp" id="ly">'+['WhatsApp','Instagram','LinkedIn','YouTube','Website','Facebook','Custom'].map(x=>'<option>'+x+'</option>').join('')+'</select><input class="inp" id="lu" placeholder="https://"><button class="btn gold" data-act="savelink">Save Link</button>')},
+ async savelink(){const t=$('#lt').value.trim(),u=$('#lu').value.trim();if(!t||!/^https?:\/\//.test(u))return toast('Enter a title and a link starting with https://');
+  if(await DB.createLink({title:t,type:$('#ly').value,url:u,icon:$('#ly').value.toLowerCase()})){closeModal();toast('Link saved');S.loaded=false;render()}},
+ async vis(el){await DB.updateLink(el.dataset.id,{is_visible:el.checked})},
+ dellink(el){modal('<h3>Delete link?</h3><p class="mut">This removes it from your public profile.</p><button class="btn gold" data-act="dodel" data-id="'+el.dataset.id+'">Delete</button><button class="btn ghost" data-act="close">Cancel</button>')},
+ async dodel(el){if(await DB.deleteLink(el.dataset.id)){closeModal();toast('Link deleted');S.loaded=false;render()}},
+ async alerts(){if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return toast('On iPhone, add the app to your Home Screen first, then try again');
+  const p=await Notification.requestPermission();if(p!=='granted')return toast('Alerts are blocked in browser settings');
+  if(DEMO||VAPID_PUBLIC_KEY.startsWith('YOUR_'))return toast('Alerts allowed. Push setup is not finished yet');
+  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC_KEY)});
+   const j=sub.toJSON();const ok=await q(sb.from('push_subscriptions').upsert({user_id:S.user.id,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'}));
+   if(ok!==null){localStorage.n1push=1;toast('Phone alerts turned on')}}catch(e){console.error(e);toast('Could not turn on alerts. Please try again.')}render()},
+ async read(el){await DB.markNotificationRead(el.dataset.id);render()},
+ reset(){S.profile={};S.step=0;S.draft={};toast('Demo data reset');go('setup')},
+ logout(){modal('<h3>Log out?</h3><p class="mut">Your data stays saved in your account.</p><button class="btn gold" data-act="dologout">Log out</button><button class="btn ghost" data-act="close">Cancel</button>')},
+ async dologout(){closeModal();await logoutUser()}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-go]');if(!el||el.type==='checkbox')return;
+ if(el.dataset.act&&A[el.dataset.act]){if(el.tagName==='A'&&el.dataset.act!=='wa')e.preventDefault();A[el.dataset.act](el)}
+ if(el.dataset.go){$('#dr')?.classList.remove('open');closeModal();go(el.dataset.go)}});
+document.addEventListener('change',e=>{const el=e.target;if(el.type==='checkbox'&&el.dataset.act&&A[el.dataset.act])A[el.dataset.act](el)});
+document.addEventListener('pointermove',e=>{const c=e.target.closest('[data-tilt] .card');if(!c)return;const b=c.getBoundingClientRect();c.style.setProperty('--ry',((e.clientX-b.left)/b.width-.5)*16+'deg');c.style.setProperty('--rx',-((e.clientY-b.top)/b.height-.5)*12+'deg')});
+document.addEventListener('pointerleave',()=>$$('.card').forEach(c=>{c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}),true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#dr')?.classList.remove('open');closeModal()}});
+
+/* INITIALIZATION */
+(async function init(){
+ $('#app').innerHTML=(await SCREENS.splash()).html;
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(console.error);
+ const wait=new Promise(r=>setTimeout(r,1600));
+ try{if(!DEMO){const{data:{session}}=await sb.auth.getSession();S.user=session?.user||null;S.email=S.user?.email||'';
+  sb.auth.onAuthStateChange((ev,s)=>{S.user=s?.user||null;if(S.user?.email)S.email=S.user.email;if(ev==='SIGNED_OUT'){unsubscribeLive();S.loaded=false;S.profile=null;go('login')}})}}catch(e){console.error(e)}
+ await wait;if(location.search)history.replaceState({},'',location.pathname+location.hash);window.addEventListener('hashchange',render);
+ if(location.hash.startsWith('#/public/'))return render();
+ if(S.user){await load();go(S.profile?.full_name?'home':'setup')}else go(localStorage.n1ob?'login':'onboarding');
+})();
+</script></body></html>
